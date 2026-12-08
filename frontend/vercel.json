@@ -1,0 +1,4 @@
+{
+  "buildCommand": "vite build --outDir dist --emptyOutDir",
+  "outputDirectory": "dist"
+}
