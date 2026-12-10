@@ -132,17 +132,17 @@
       "status": "confirmed"
     },
     {
-      "osm_id": 449627267,
+      "osm_id": 3477864693,
       "category": "education",
-      "name": "Trường Trung học cơ sở Lương Thế Vinh",
-      "stored_lat": 20.9933127,
-      "stored_lon": 105.8146824,
+      "name": "Trường Mầm non TT Kid's House",
+      "stored_lat": 21.0080664,
+      "stored_lon": 105.8120138,
       "osm_key": "amenity",
-      "osm_value": "school",
-      "live_lat": 20.9933127,
-      "live_lon": 105.8146824,
+      "osm_value": "kindergarten",
+      "live_lat": 21.0080664,
+      "live_lon": 105.8120138,
       "distance_m": 0.0,
-      "live_tag": "school",
+      "live_tag": "kindergarten",
       "status": "confirmed"
     },
     {

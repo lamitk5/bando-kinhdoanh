@@ -12,16 +12,16 @@ Chỉ vòng 500 m đi vào điểm AHP. Vòng 200 m quá thưa để so mật đ
 
 `refresh_scoring_reference()` dựng lưới ô vuông 500 m trong EPSG:32648, giữ ô có phần giao quận ít nhất 62.500 m², lấy một điểm trong phần giao đó, rồi đo vòng 500 m. Mật độ là số điểm trên `counted_poi` chia cho diện tích phần vòng nằm trong bốn quận, đơn vị điểm trên km². Không dùng diện tích hình tròn đầy đủ ở mép vùng. Phân vị 95 của mật độ và trung vị khoảng cách tới trục đường được lưu ở `scoring_reference`. Lệnh nạp gọi lại hàm này. Bảng không bị lần nạp xóa.
 
-Lần lưu gần nhất lúc 09:39 UTC+7 ngày 17/11/2026, trên ảnh OSM đang nạp. Một lần tính trước đó lúc 09:19 ra cùng các phân vị:
+Lần lưu gần nhất lúc 15:29 giờ Việt Nam ngày 10/12/2026, trên ảnh OSM mốc header 2026-12-09T21:20:55Z. Lệnh nạp tính lại thang hai lần và giữ các phân vị sau:
 
 | Thang | Giá trị |
 | --- | --- |
 | Số điểm mẫu | 337 |
-| P95 mật độ điểm hút | 90,93 điểm/km² |
-| P95 mật độ cà phê | 23,05 điểm/km² |
+| P95 mật độ điểm hút | 91,18 điểm/km² |
+| P95 mật độ cà phê | 23,17 điểm/km² |
 | P95 mật độ nhà thuốc | 6,40 điểm/km² |
-| P95 mật độ tiện lợi | 12,81 điểm/km² |
-| Trung vị khoảng cách trục đường | 192,2 m |
+| P95 mật độ tiện lợi | 12,89 điểm/km² |
+| Trung vị khoảng cách trục đường | 191,6 m |
 
 Ba điểm thành phần, mỗi điểm từ 0 đến 100:
 
@@ -51,13 +51,13 @@ Người gọi phải gửi `rent_vnd_per_month`, là số nguyên lớn hơn 0 
 
 ## Một điểm đã đo
 
-`POST /api/scoring/evaluate` lúc 09:35 UTC+7 ngày 17/11/2026, tại node [Cà Phê Kafa](https://www.openstreetmap.org/node/423736651), tiền thuê do lời gọi đưa vào là 25.000.000 đồng/tháng. Thang phân vị lúc đó trùng bản lưu lúc 09:39. Vòng 500 m nằm trọn trong vùng, 24 điểm hút, khoảng cách trục đường 10,2 m. Điểm hút thành phần 33,8. Tiếp cận đường 96,4.
+`POST /api/scoring/evaluate` sau lần nạp lúc 15:29 giờ Việt Nam ngày 10/12/2026, tại node [Cà Phê Kafa](https://www.openstreetmap.org/node/423736651), tiền thuê do lời gọi đưa vào là 25.000.000 đồng/tháng. Thang phân vị trùng bản lưu cùng lần nạp. Vòng 500 m nằm trọn trong vùng, 24 điểm hút, khoảng cách trục đường 10,2 m. Điểm hút thành phần 33,7. Tiếp cận đường 96,4.
 
 | Ngành | Đối thủ trong 500 m | Điểm bão hòa | Điểm không gian | Điểm / triệu đồng thuê |
 | --- | --- | --- | --- | --- |
-| Cà phê | 12 | 33,3 | 52,1 | 2,084 |
+| Cà phê | 12 | 33,7 | 52,3 | 2,092 |
 | Nhà thuốc | 1 | 80,0 | 59,9 | 2,396 |
-| Tiện lợi | 7 | 30,0 | 53,3 | 2,132 |
+| Tiện lợi | 7 | 30,5 | 53,3 | 2,132 |
 
 `GET /api/scoring/reference` trả thang đang lưu, ba ma trận, CR và nhãn “chưa phải phiếu chuyên gia”.
 
@@ -134,19 +134,19 @@ Trung vị điểm không gian, mức thuê mốc 25.000.000 đồng/tháng:
 
 | Ngành | Số cơ sở có tên | Mốc một phần tư | Trung vị cơ sở | Trung vị 60 điểm lưới | Có `check_date` |
 | --- | ---: | --- | ---: | ---: | ---: |
-| Cà phê / đồ uống | 376 | 34,3–61,4 | 46,2 | 63,1 | 10 |
-| Nhà thuốc | 69 | 47,8–68,1 | 60,2 | 59,6 | 3 |
-| Cửa hàng tiện lợi | 308 | 44,6–65,9 | 55,8 | 56,6 | 9 |
+| Cà phê / đồ uống | 375 | 34,6–61,7 | 46,2 | 63,1 | 12 |
+| Nhà thuốc | 71 | 47,7–67,5 | 59,1 | 59,2 | 3 |
+| Cửa hàng tiện lợi | 310 | 44,7–65,7 | 55,5 | 56,6 | 10 |
 
-`check_date` là ngày người vẽ bản đồ ghi đã xem, không phải số năm cửa hàng hoạt động. Chỉ một quán cà phê có `start_date`, ngày 2023-08-04. Với cả ba ngành, trung vị cơ sở có tên không cao hơn lưới một cách rõ: cà phê thấp hơn, nhà thuốc nhích hơn 0,6 điểm, tiện lợi gần như bằng.
+`check_date` là ngày người vẽ bản đồ ghi đã xem, không phải số năm cửa hàng hoạt động. Chỉ một quán cà phê có `start_date`, ngày 2023-08-04. Với cả ba ngành, trung vị cơ sở có tên không cao hơn lưới: cà phê thấp hơn rõ, nhà thuốc thấp hơn 0,1 điểm, tiện lợi thấp hơn khoảng 1,1 điểm.
 
 Đã lọc lại file `vietnam-latest.osm.pbf` mốc 2026-11-15T21:22:28Z theo cà phê, nhà thuốc, tiện lợi, quán ăn, đồ ăn nhanh, quán bar và cửa hàng trống. Trong bốn quận vẫn chỉ có 3 điểm, đều là tiện lợi từng ngừng. Không có cà phê hay nhà thuốc mang thẻ tương ứng. Cả ba không có tên và không nằm trong bảng `poi`. Điểm không gian, cùng mức thuê mốc:
 
 | Quận | OSM | Thẻ | Điểm |
 | --- | --- | --- | ---: |
 | Thanh Xuân | node 4739103928 | disused:shop | 28,1 |
-| Cầu Giấy | node 12161473580 | disused:shop | 56,9 |
-| Thanh Xuân | node 13006583946 | was:shop | 67,1 |
+| Cầu Giấy | node 12161473580 | disused:shop | 56,8 |
+| Thanh Xuân | node 13006583946 | was:shop | 67,0 |
 
 Ba điểm này không đủ nhóm 10–15 cửa hàng đã đóng.
 
@@ -157,23 +157,23 @@ Nhóm có nguồn riêng, chấm cùng mức thuê mốc:
 | Nhóm | Số điểm | Trung vị điểm để so | Cách biết |
 | --- | ---: | ---: | --- |
 | Người vẽ ghi không còn | 5 | 52,9 | Comment changeset: `closed`, `không tồn tại`, `not present`, `not existed` |
-| Circle K còn trong danh sách hãng | 5 | 73,4 | Có ở cả trang Circle K lưu 2024-08-05 và 2026-07-10, khớp số nhà trên OpenStreetMap. Điểm đã trừ chính cửa hàng |
+| Circle K còn trong danh sách hãng | 5 | 73,3 | Có ở cả trang Circle K lưu 2024-08-05 và 2026-07-10, khớp số nhà trên OpenStreetMap. Điểm đã trừ chính cửa hàng |
 
-Năm điểm Circle K là 34,0; 65,4; 73,4; 73,7 và 85,6. Năm điểm người vẽ ghi không còn là 39,4; 41,0; 52,9; 65,2 và 75,5. Hai khoảng chồng lên nhau. Mẫu này không đủ để học một ngưỡng.
+Năm điểm Circle K là 34,0; 65,3; 73,3; 73,8 và 85,6. Năm điểm người vẽ ghi không còn là 39,3; 40,9; 52,9; 65,5 và 75,4. Hai khoảng chồng lên nhau. Mẫu này không đủ để học một ngưỡng.
 
-Mốc so sánh có thông số là 154 cơ sở đối thủ có đủ `brand`, số nhà và tên đường. Giờ mở cửa có ở 21 cơ sở, điện thoại ở 39, website ở 42. Trường không có thẻ thì để trống. Trung vị điểm không gian sau khi trừ chính cơ sở, với các thương hiệu có từ 3 cửa hàng:
+Mốc so sánh có thông số là 154 cơ sở đối thủ có đủ `brand`, số nhà và tên đường. Giờ mở cửa có ở 22 cơ sở, điện thoại ở 39, website ở 42. Trường không có thẻ thì để trống. Trung vị điểm không gian sau khi trừ chính cơ sở, với các thương hiệu có từ 3 cửa hàng:
 
 | Thương hiệu | Ngành | Số cửa hàng | Trung vị |
 | --- | --- | ---: | ---: |
-| WinMart+ | Tiện lợi | 107 | 53,0 |
-| The Coffee House | Cà phê / đồ uống | 15 | 58,7 |
+| WinMart+ | Tiện lợi | 109 | 53,1 |
+| The Coffee House | Cà phê / đồ uống | 14 | 60,3 |
 | Circle K | Tiện lợi | 12 | 66,4 |
-| Highlands Coffee | Cà phê / đồ uống | 4 | 68,4 |
-| Pharmacity | Nhà thuốc | 4 | 57,2 |
+| Highlands Coffee | Cà phê / đồ uống | 4 | 68,5 |
+| Pharmacity | Nhà thuốc | 4 | 57,0 |
 | Ding Tea | Cà phê / đồ uống | 3 | 43,9 |
-| GS25 | Tiện lợi | 3 | 75,9 |
+| GS25 | Tiện lợi | 3 | 75,8 |
 
-`open_premises` chấm từng cơ sở đối thủ còn trong bản đồ mốc 2026-11-15 khi có số nhà và tên đường, kể cả cửa không có thẻ `brand`. Điểm đã trừ chính cơ sở. `benchmarks` là phần có thương hiệu trong cùng tập đó. `still_on_brand_list` chỉ gắn cho Circle K khi số nhà khớp danh sách hãng còn lưu ngày 2026-07-10. Địa chỉ chỉ có trong danh sách hãng mà không có node số nhà thì không có điểm. Số dòng và trung vị nằm ở `open_premises_count` và `open_premises_by_type` khi gọi API. Đây là mặt bằng còn được vẽ, không phải khảo sát cửa còn mở tại chỗ.
+`open_premises` chấm từng cơ sở đối thủ còn trong bản đồ mốc 2026-12-09T21:20:55Z khi có số nhà và tên đường, kể cả cửa không có thẻ `brand`. Điểm đã trừ chính cơ sở. `benchmarks` là phần có thương hiệu trong cùng tập đó. `still_on_brand_list` chỉ gắn cho Circle K khi số nhà khớp danh sách hãng còn lưu ngày 2026-07-10. Địa chỉ chỉ có trong danh sách hãng mà không có node số nhà thì không có điểm. Số dòng và trung vị nằm ở `open_premises_count` và `open_premises_by_type` khi gọi API. Đây là mặt bằng còn được vẽ, không phải khảo sát cửa còn mở tại chỗ.
 
 Trong 12 Circle K có số nhà, 5 có trong danh sách hãng cả ngày 05/08/2024 và 10/07/2026, 4 chỉ có ở bản 10/07/2026, 3 không khớp danh sách đã lưu. Số 74 Nguyễn Khang không có node riêng. Số 78 là node `11458943616`, số 80 là node `11458943617`. Cửa hàng 74–76 được đặt bằng cách lùi đúng một khoảng từ số 78 về phía ngược với số 80, ra `21,021910` và `105,799888`, cách tim đường way `1287978626` khoảng 4 m. Báo Sức khỏe và Đời sống ngày 20/6/2024 ghi cửa hàng thông báo ngừng hoạt động từ 19/6/2024. Đây là nội suy số nhà, không phải điểm GPS đo tại cửa.
 
