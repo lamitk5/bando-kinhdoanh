@@ -15,7 +15,7 @@ File ranh giới hành chính trong `data/work` được tạo lại khi SHA-256
 
 ## Ranh giới
 
-Ảnh PBF ngày 2026-11-15 không còn bốn quận của đề tài ở `boundary=administrative`. Sau sắp xếp đơn vị hành chính, OSM gắn chúng là `boundary=historic` và `was:admin_level=6`, với tên đúng `Quận Cầu Giấy`, `Quận Đống Đa`, `Quận Thanh Xuân`, `Quận Bắc Từ Liêm`.
+Ảnh PBF mốc header 2026-12-09T21:20:55Z không còn bốn quận của đề tài ở `boundary=administrative`. Sau sắp xếp đơn vị hành chính, OSM gắn chúng là `boundary=historic` và `was:admin_level=6`, với tên đúng `Quận Cầu Giấy`, `Quận Đống Đa`, `Quận Thanh Xuân`, `Quận Bắc Từ Liêm`.
 
 Script lọc đúng bốn tên đó rồi dựng multipolygon từ relation. Không lấy phường hiện hành chỉ vì tên chứa "Cầu Giấy", "Đống Đa", "Thanh Xuân" hoặc "Từ Liêm". Những phường đó là đơn vị khác, nhỏ hơn quận cũ.
 

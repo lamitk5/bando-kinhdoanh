@@ -1,6 +1,6 @@
 # Những mục chưa xong và còn thiếu
 
-Danh sách này bám [TIEN-DO.md](TIEN-DO.md) trên `main`, commit `c4d07cf`, lúc 18:17 giờ Việt Nam ngày 1/12/2026. Năm hạng mục 1, 2, 4, 5 và 6 đã `thành công`. File này chỉ ghi phần chưa được duyệt và phần còn thiếu số thật.
+Danh sách này bám [TIEN-DO.md](TIEN-DO.md) sau lần nạp OpenStreetMap mốc header 2026-12-09T21:20:55Z, lúc 15:37 giờ Việt Nam ngày 10/12/2026. Năm hạng mục 1, 2, 4, 5 và 6 đã `thành công`. File này chỉ ghi phần chưa được duyệt và phần còn thiếu số thật.
 
 ## Đang chờ duyệt
 
@@ -19,7 +19,7 @@ Mã đã có. Người phụ trách chưa xác nhận.
 
 Mẫu có nguồn đang là 11 điểm:
 
-- 5 Circle K còn trong danh sách hãng cả ngày 5/8/2024 và 10/7/2026, khớp số nhà trên OpenStreetMap. Trung vị điểm để so là 73,4.
+- 5 Circle K còn trong danh sách hãng cả ngày 5/8/2024 và 10/7/2026, khớp số nhà trên OpenStreetMap. Trung vị điểm để so là 73,3.
 - 5 điểm người vẽ ghi không còn, comment changeset là `closed`, `không tồn tại`, `not present` hoặc `not existed`. Trung vị là 52,9.
 - Circle K 74 Nguyễn Khang: báo Sức khỏe và Đời sống ghi ngừng hoạt động từ 19/6/2024. Số 74 chưa được vẽ. Điểm đặt bằng nội suy giữa số 78 và số 80, tọa độ `21,021910` và `105,799888`.
 
@@ -27,7 +27,7 @@ Hai khoảng điểm chồng nhau, nên mẫu này không tách được nhóm c
 
 Nhà thuốc An Khang: CafeBiz ngày 19/5/2025 nói chuỗi không còn cửa hàng tại Hà Nội. Bài không có số nhà. OpenStreetMap không có node thương hiệu này trong bốn quận. Dòng đó có `lat` và `spatial_score` đều null.
 
-`open_premises` chấm từng cơ sở đối thủ còn trên bản đồ mốc 15/11/2026 khi có số nhà và tên đường. Đây là mặt bằng còn được vẽ, không phải khảo sát cửa còn mở tại chỗ.
+`open_premises` chấm từng cơ sở đối thủ còn trên bản đồ mốc header 2026-12-09T21:20:55Z khi có số nhà và tên đường. Đây là mặt bằng còn được vẽ, không phải khảo sát cửa còn mở tại chỗ.
 
 Node biến mất vì dọn dữ liệu Grab hoặc cập nhật WinMart+ không được gọi là cửa hàng đã đóng.
 

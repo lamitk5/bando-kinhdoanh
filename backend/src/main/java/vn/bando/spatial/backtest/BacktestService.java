@@ -302,7 +302,7 @@ public class BacktestService {
         }
         body.put("open_premises_count", premises.size());
         body.put("open_premises_still_on_brand_list_count", stillListed);
-        body.put("open_premises_note", "Mỗi dòng là một cơ sở đối thủ còn trong bản đồ OpenStreetMap mốc 2026-11-15, có số nhà và tên đường, nằm trong bốn quận. Điểm đã trừ chính cơ sở khỏi vòng 500 m. Đây là mặt bằng còn được vẽ, không phải khảo sát cửa còn mở tại chỗ. still_on_brand_list chỉ gắn cho Circle K khi số nhà khớp danh sách hãng còn lưu ngày 2026-07-10. Thương hiệu khác không có danh sách đã lưu nên trường đó là null. Địa chỉ chỉ có trong danh sách hãng mà bản đồ không có số nhà thì không bịa tọa độ và không nằm trong bảng này.");
+        body.put("open_premises_note", "Mỗi dòng là một cơ sở đối thủ còn trong bản đồ OpenStreetMap mốc 2026-12-09T21:20:55Z, có số nhà và tên đường, nằm trong bốn quận. Điểm đã trừ chính cơ sở khỏi vòng 500 m. Đây là mặt bằng còn được vẽ, không phải khảo sát cửa còn mở tại chỗ. still_on_brand_list chỉ gắn cho Circle K khi số nhà khớp danh sách hãng còn lưu ngày 2026-07-10. Thương hiệu khác không có danh sách đã lưu nên trường đó là null. Địa chỉ chỉ có trong danh sách hãng mà bản đồ không có số nhà thì không bịa tọa độ và không nằm trong bảng này.");
         var brands = body.putArray("benchmark_brands");
         byBrand.entrySet().stream()
                 .sorted(java.util.Map.Entry.<String, List<Double>>comparingByValue(java.util.Comparator.comparingInt(List::size)).reversed())
