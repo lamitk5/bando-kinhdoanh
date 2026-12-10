@@ -1,1 +1,45 @@
 @import "tailwindcss";
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+}
+
+.map-stage .ol-zoom {
+  top: 4.75rem;
+  left: auto;
+  right: 0.75rem;
+}
+
+.map-stage.sidebar-open .ol-zoom {
+  right: calc(380px + 0.75rem);
+}
+
+.map-stage .ol-attribution {
+  left: 0.75rem;
+  right: auto;
+  bottom: 0.5rem;
+  max-width: min(320px, 42vw);
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.map-stage .ol-attribution ul {
+  font-size: 11px;
+  color: #475569;
+}
+
+.map-stage .ol-layer canvas,
+.map-stage .ol-layer img {
+  max-width: none;
+}
+
+.map-stage .basemap {
+  filter: saturate(0.42) brightness(1.07) contrast(0.95);
+}
