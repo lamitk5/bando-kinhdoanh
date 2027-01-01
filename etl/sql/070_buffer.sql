@@ -114,7 +114,7 @@ BEGIN
         'radii_m', jsonb_build_array(200, 500, 1000),
         'distance_unit', 'meter',
         'srid', 4326,
-        'count_rule', 'Đếm POI OpenStreetMap và đóng góp đã duyệt còn nằm trong bốn quận, kể cả điểm đúng tại tọa độ hỏi. Đóng góp đang chờ hoặc bị từ chối không được tính. Không phải điểm số.',
+        'count_rule', 'Đếm POI OpenStreetMap, điểm Overture đã nhận và đóng góp đã duyệt còn nằm trong bốn quận, kể cả điểm đúng tại tọa độ hỏi. Đóng góp đang chờ hoặc bị từ chối không được tính. Không phải điểm số.',
         'counts_complete_rule', 'counts_complete khi ít nhất 0.999 diện tích vòng tròn nằm trong bốn quận đã nạp. Dưới ngưỡng này số đếm thiếu điểm ngoài vùng.',
         'nearest_arterial_rule', 'Khoảng cách tới tuyến arterial đã nạp trong bốn quận, tính bằng mét. Đường nằm trọn ngoài vùng không có trong bảng, nên với điểm sát mép hoặc ngoài vùng khoảng cách này có thể lớn hơn khoảng cách thật. Tuyến cắt biên được giữ nguyên, nên điểm gần nhất có thể nằm ngoài bốn quận và khoảng cách có thể ngắn hơn khoảng cách tới đoạn nằm trong vùng.',
         'rings', rings,

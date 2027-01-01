@@ -141,6 +141,7 @@ export default function App() {
     });
     map.updateSize();
     mapRef.current = map;
+    map.on("moveend", () => setReloadTick(value => value + 1));
     fetch("/api/spatial/health").then(async response => {
       if (!response.ok) {
         throw new Error("Health " + response.status);
@@ -163,7 +164,23 @@ export default function App() {
       return undefined;
     }
     let cancelled = false;
-    const frame = { west: 105.70, south: 20.96, east: 105.87, north: 21.10 };
+    const view = mapRef.current?.getView();
+    const extent = view ? view.calculateExtent(mapRef.current.getSize()) : null;
+    const southWest = extent ? toLonLat([extent[0], extent[1]]) : [105.70, 20.96];
+    const northEast = extent ? toLonLat([extent[2], extent[3]]) : [105.87, 21.10];
+    const frame = {
+      west: Math.max(105.70, southWest[0]),
+      south: Math.max(20.96, southWest[1]),
+      east: Math.min(105.87, northEast[0]),
+      north: Math.min(21.10, northEast[1])
+    };
+    if (!(frame.west < frame.east) || !(frame.south < frame.north)
+        || frame.east - frame.west > 0.24 || frame.north - frame.south > 0.24) {
+      frame.west = 105.70;
+      frame.south = 20.96;
+      frame.east = 105.87;
+      frame.north = 21.10;
+    }
     const query = new URLSearchParams({ ...frame, business_type: business });
     Promise.all([
       fetch("/api/map/districts").then(readJson),
@@ -182,6 +199,7 @@ export default function App() {
         pointSource.addFeature(new Feature({
           geometry: new Point(fromLonLat([point.lon, point.lat])),
           role: point.role,
+          origin: point.origin,
           name: point.name
         }));
       });
@@ -193,8 +211,12 @@ export default function App() {
           weight: Math.min(1, cell.competitors / 8)
         }));
       });
+      const origins = { osm: 0, overture: 0, contribution: 0 };
+      points.features.forEach(point => {
+        if (origins[point.origin] !== undefined) origins[point.origin] += 1;
+      });
       const cap = points.truncated ? " Danh sách dừng ở " + points.features.length + " điểm." : "";
-      setCountText(points.features.length + " điểm. Màu xanh là điểm hút khách, màu nâu là đối thủ của ngành đang chọn." + cap);
+      setCountText(points.features.length + " điểm (OSM " + origins.osm + ", Overture " + origins.overture + ", đóng góp " + origins.contribution + "). Màu xanh là điểm hút khách, màu nâu là đối thủ của ngành đang chọn." + cap);
     }).catch(error => { if (!cancelled) setCountText(error.message); });
     return () => { cancelled = true; };
   }, [business, reloadTick, liveMode]);
@@ -384,7 +406,7 @@ export default function App() {
       <header className="border-b border-stone-200 px-4 py-3">
         <strong>Bốn quận nội thành</strong>
         <span className="ml-3 text-sm font-semibold">{liveMode ? "Live" : "Chưa Live"}</span>
-        <span className="ml-3 text-sm text-stone-600">{liveMode ? healthNote + " Điểm hút khách và đối thủ lấy từ OpenStreetMap đã nạp. Vòng tròn là 200, 500 và 1000 m." : healthNote}</span>
+        <span className="ml-3 text-sm text-stone-600">{liveMode ? healthNote + " Điểm hút khách và đối thủ lấy từ OpenStreetMap, Overture đã nhận và đóng góp đã duyệt. Vòng tròn là 200, 500 và 1000 m." : healthNote}</span>
       </header>
       <main className="grid grid-cols-1 lg:h-[calc(100vh-58px)] lg:grid-cols-[1.4fr_0.8fr] lg:overflow-hidden">
         <div ref={mapElement} className="h-[420px] lg:h-full" />

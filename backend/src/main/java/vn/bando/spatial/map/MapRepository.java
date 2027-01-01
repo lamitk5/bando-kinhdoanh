@@ -20,8 +20,9 @@ public class MapRepository {
             String role,
             String category,
             String businessType,
+            String origin,
             String osmType,
-            long osmId,
+            Long osmId,
             double lat,
             double lon) {
     }
@@ -45,14 +46,14 @@ public class MapRepository {
     public List<MapPoint> points(double west, double south, double east, double north, String businessType, int limit) {
         return jdbc.query(
                 """
-                SELECT d.name AS district, p.name, p.role, p.category, p.business_type,
+                SELECT d.name AS district, p.name, p.role, p.category, p.business_type, p.origin,
                        p.osm_type, p.osm_id, ST_Y(p.geom) AS lat, ST_X(p.geom) AS lon
-                FROM poi AS p
+                FROM counted_poi AS p
                 JOIN district AS d ON d.id = p.district_id
                 WHERE p.geom && ST_MakeEnvelope(?, ?, ?, ?, 4326)
                   AND ST_Intersects(p.geom, ST_MakeEnvelope(?, ?, ?, ?, 4326))
                   AND (p.role = 'attractor' OR p.business_type = ?)
-                ORDER BY p.role, p.osm_id
+                ORDER BY p.role, p.origin, p.id
                 LIMIT ?
                 """,
                 (rs, row) -> new MapPoint(
@@ -61,8 +62,9 @@ public class MapRepository {
                         rs.getString("role"),
                         rs.getString("category"),
                         rs.getString("business_type"),
+                        rs.getString("origin"),
                         rs.getString("osm_type"),
-                        rs.getLong("osm_id"),
+                        rs.getObject("osm_id") == null ? null : rs.getLong("osm_id"),
                         rs.getDouble("lat"),
                         rs.getDouble("lon")),
                 west, south, east, north,
@@ -79,7 +81,7 @@ public class MapRepository {
                        count(*) FILTER (WHERE role = 'competitor' AND business_type = ?) AS competitors
                 FROM (
                     SELECT ST_SnapToGrid(geom, 0.002) AS cell, role, business_type
-                    FROM poi
+                    FROM counted_poi
                     WHERE geom && ST_MakeEnvelope(?, ?, ?, ?, 4326)
                 ) AS snapped
                 GROUP BY cell

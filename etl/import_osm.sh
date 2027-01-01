@@ -174,6 +174,10 @@ psql_bando \
     -f "$ROOT/etl/sql/090_scoring.sql" \
     -f "$ROOT/etl/sql/095_vision.sql" \
     -f "$ROOT/etl/sql/070_buffer.sql"
+if psql_bando -At -c "SELECT to_regclass('public.poi_overture') IS NOT NULL" | grep -qx t; then
+    log "Gắn lại counted_poi với điểm Overture đã nạp"
+    psql_bando -f "$ROOT/etl/sql/101_counted_poi.sql"
+fi
 
 # data_import bị tạo lại nên id có thể trùng lần nạp trước. Xóa cache ngay sau
 # khi bảng mới đã ghi, trước các bước có thể dừng, để không trả JSON của lần nạp cũ.

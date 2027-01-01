@@ -64,7 +64,9 @@ INSERT INTO contribution_epoch (id, epoch)
 VALUES (1, 0)
 ON CONFLICT (id) DO NOTHING;
 
-CREATE OR REPLACE VIEW counted_poi AS
+DROP VIEW IF EXISTS counted_poi;
+
+CREATE VIEW counted_poi AS
 SELECT id, category, role, geom, 'osm'::text AS origin
 FROM poi
 UNION ALL
