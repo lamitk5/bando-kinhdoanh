@@ -37,7 +37,7 @@ Những chỗ dưới đây cố ý để trống. Không điền bằng số b�
 
 - Phiếu chuyên gia cho ma trận AHP. Ma trận đang chạy là ma trận làm việc của đề tài.
 - Doanh thu từng cửa. Vì chưa có doanh thu nên chưa có ROI. Chỉ số hiện có là điểm không gian trên mỗi triệu đồng tiền thuê một tháng.
-- Giá thuê quan sát tại từng điểm. Mức 25.000.000 đồng/tháng chỉ để gọi cùng một công thức.
+- Giá thuê **chốt hợp đồng** tại từng điểm. Hiện đã có API/UI gợi ý giá **chào thuê** từ 477/673 tin đăng sạch (`GET /api/rent/suggest`), nhưng đây là giá chào trên tin đăng; mức mặc định 25.000.000 đồng/tháng chỉ dùng khi người dùng chưa nhập hoặc chưa chọn trung vị gợi ý.
 - Nhãn tầm nhìn và ảnh mặt tiền Hà Nội đã gán mức. Tầm nhìn để trống nên không trộn vào điểm ngành.
 - Số mét vỉa hè không trộn vào điểm tổng. Mô hình học trên 514 số đo tại Seoul. Sai số kiểm tra của k = 7 là 0,618 m. Ảnh kém không được gán bề rộng.
 - API đám mây cho ảnh. Ảnh không được gửi đi.

@@ -132,3 +132,39 @@ cd backend && mvn test && mvn spring-boot:run
 ```
 
 Rồi gọi `http://127.0.0.1:8080/api/spatial/health` và `/api/spatial/summary` hai lần để thấy cache.
+
+## Lớp bản đồ bổ sung
+
+Năm lớp dưới đây được nạp vào các bảng riêng (`etl/sql/102_extra_layers.sql`, `etl/ingest_extra_layers.py`) và **không ghi vào `poi` hay `counted_poi`**:
+
+| Lớp (`layer_key`) | Bảng PostGIS | Số đối tượng hợp lệ | Nguồn | Ghi chú |
+| --- | --- | --- | --- | --- |
+| `grid_500m` | `layer_grid_500m` | 375 ô polygon | `grid/grid_500m_features.geojson` | WorldPop 2025 (`pop_density_km2`), số công trình (`n_buildings`), khoảng cách trục chính |
+| `land_price` | `layer_land_price_road` | 2.281 đoạn đường | `round3/thesis-data-r3/land_price/osm_roads_with_land_price_2026.geojson` | Bảng giá đất Hà Nội 2026 (NQ52), `tmdv_vt1_median` đơn vị nghìn đồng/m² |
+| `pt_routes` | `layer_pt_route` | 234 tuyến | `round3/thesis-data-r3/transport/osm_pt_routes_hanoi.geojson` | Chỉ giữ tuyến `passes_4districts = true` (bus, subway, train); API đơn giản hóa `0.00015°` |
+| `metro_stops` | `layer_metro_stop` | 40 điểm | `round3/thesis-data-r3/transport/metro_2A_3_station_stops_osm.geojson` | Tuyến T2A (24) và T3 (16) |
+| `syt_pharmacy_ref` | `layer_syt_pharmacy_ref` | 387 điểm (bỏ 29 thiếu tọa độ) | `round3/thesis-data-r3/pharmacies/syt_cv6657_4districts_geocoded.geojson` | **Chỉ tham khảo đối chiếu**, không vào `counted_poi` hay điểm AHP |
+
+API đọc: `GET /api/map/layers/summary` và `GET /api/map/layers/{layer_key}` (hỗ trợ bbox `west/south/east/north` cho `land_price`, `syt_pharmacy_ref`; hỗ trợ `?route=bus|subway|train` cho `pt_routes`).
+
+## Gợi ý tiền thuê từ tin đăng
+
+Bảng `rent_listing` (`etl/sql/103_rent_listings.sql`, `etl/ingest_rent.py`) đọc `rent/rent_listings_matbang_nhamatpho_all_sources.csv` (673 dòng) và giữ **477 dòng sạch** (bỏ 196 dòng: `no_price(thoa_thuan)` 92, `possible_cross_source_duplicate` 55, `no_area` 20, `suspect_price_too_low` 10, `invalid_geo` 8, `address_district_mismatch` 6, `suspect_price_too_high` 5). Riêng 14 dòng có đơn giá `price_per_m2_vnd < 10.000` (lỗi tách số `"m2"` vào diện tích) được xóa trắng `area_m2` và `price_per_m2_vnd`, giữ nguyên giá thuê tháng hợp lệ.
+
+| Quận | Số tin sạch | Q25 (đ/tháng) | Trung vị (đ/tháng) | Q75 (đ/tháng) | Trung vị đ/m²/tháng |
+| --- | --- | --- | --- | --- | --- |
+| Bắc Từ Liêm | 49 | 10.000.000 | 13.000.000 | 20.000.000 | 222.222 |
+| Cầu Giấy | 135 | 13.000.000 | 20.000.000 | 37.000.000 | 266.667 |
+| Thanh Xuân | 110 | 10.000.000 | 15.000.000 | 25.000.000 | 229.166 |
+| Đống Đa | 183 | 11.000.000 | 18.000.000 | 32.000.000 | 250.000 |
+
+API đọc: `GET /api/rent/summary` và `GET /api/rent/suggest?lat=&lon=&radius_m=500` (tự mở rộng sang 1000 m hoặc toàn quận khi ít hơn 5 tin và ghi rõ `scope`). Đây là **giá chào thuê từ tin đăng**, không phải giá chốt hợp đồng hay ROI.
+
+Chạy lại (đặt `PGHOST`/`PGPORT`/`PGUSER`/`PGPASSWORD`/`PGDATABASE` nếu dùng cổng khác):
+
+```bash
+python etl/ingest_extra_layers.py --dataset-root /path/to/dataset
+python etl/ingest_rent.py --dataset-root /path/to/dataset
+```
+
+Thêm `--export-only` để chỉ kiểm tra và xuất CSV vào `data/work/` khi chưa nối PostgreSQL.
