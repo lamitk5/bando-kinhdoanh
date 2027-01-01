@@ -95,6 +95,8 @@ export default function App() {
   const [reference, setReference] = useState(null);
   const [reviewers, setReviewers] = useState(null);
   const [reloadTick, setReloadTick] = useState(0);
+  const [liveMode, setLiveMode] = useState(false);
+  const [healthNote, setHealthNote] = useState("Đang kiểm tra Live.");
   const sitesRef = useRef([]);
   const businessRef = useRef(business);
 
@@ -139,12 +141,27 @@ export default function App() {
     });
     map.updateSize();
     mapRef.current = map;
+    fetch("/api/spatial/health").then(async response => {
+      const body = await response.json();
+      if (!response.ok) {
+        throw new Error(body.message || "Health " + response.status);
+      }
+      setLiveMode(true);
+      setHealthNote("Live: " + body.district_count + " quận, GIST " + (body.gist_ok ? "đủ" : "thiếu") + ", Redis " + body.redis + ".");
+    }).catch(error => {
+      setLiveMode(false);
+      setHealthNote("Chưa Live. " + (error.message || "Health không thành công."));
+    });
     fetch("/api/scoring/reference").then(readJson).then(setReference).catch(error => setReference({ matrix_label: error.message }));
     fetch("/api/spatial/reviewers").then(readJson).then(setReviewers).catch(error => setReviewers({ note: error.message, names: [] }));
     return () => map.setTarget(null);
   }, []);
 
   useEffect(() => {
+    if (!liveMode) {
+      setCountText("Bản đồ chờ health Live.");
+      return undefined;
+    }
     let cancelled = false;
     const frame = { west: 105.70, south: 20.96, east: 105.87, north: 21.10 };
     const query = new URLSearchParams({ ...frame, business_type: business });
@@ -180,7 +197,7 @@ export default function App() {
       setCountText(points.features.length + " điểm. Màu xanh là điểm hút khách, màu nâu là đối thủ của ngành đang chọn." + cap);
     }).catch(error => { if (!cancelled) setCountText(error.message); });
     return () => { cancelled = true; };
-  }, [business, reloadTick]);
+  }, [business, reloadTick, liveMode]);
 
   useEffect(() => {
     const siteSource = sources.current?.siteSource;
@@ -366,7 +383,8 @@ export default function App() {
     <div className="min-h-screen bg-stone-50 text-stone-900">
       <header className="border-b border-stone-200 px-4 py-3">
         <strong>Bốn quận nội thành</strong>
-        <span className="ml-3 text-sm text-stone-600">Điểm hút khách và đối thủ lấy từ OpenStreetMap đã nạp. Vòng tròn là 200, 500 và 1000 m.</span>
+        <span className="ml-3 text-sm font-semibold">{liveMode ? "Live" : "Chưa Live"}</span>
+        <span className="ml-3 text-sm text-stone-600">{healthNote} Điểm hút khách và đối thủ lấy từ OpenStreetMap đã nạp. Vòng tròn là 200, 500 và 1000 m.</span>
       </header>
       <main className="grid grid-cols-1 lg:h-[calc(100vh-58px)] lg:grid-cols-[1.4fr_0.8fr] lg:overflow-hidden">
         <div ref={mapElement} className="h-[420px] lg:h-full" />

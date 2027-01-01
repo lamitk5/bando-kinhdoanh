@@ -11,8 +11,8 @@ MD5_FILE="$RAW.md5"
 WORK="$ROOT/data/work"
 ADMIN_PBF="$WORK/admin.osm.pbf"
 STUDY_PBF="$WORK/study.osm.pbf"
-SOURCE_URL="https://download.geofabrik.de/asia/vietnam-latest.osm.pbf"
-ATTRIBUTION="OpenStreetMap contributors, ODbL. Source: Geofabrik Vietnam extract."
+SOURCE_URL="${BANDO_OSM_SOURCE_URL:-https://download.geofabrik.de/asia/vietnam-latest.osm.pbf}"
+ATTRIBUTION="${BANDO_OSM_ATTRIBUTION:-OpenStreetMap contributors, ODbL. Source: Geofabrik Vietnam extract.}"
 EXTRACT_STRATEGY="smart"
 
 mkdir -p "$WORK" "$ROOT/data/samples"
@@ -49,9 +49,14 @@ if [[ -z "$osm_header_timestamp" ]]; then
     exit 1
 fi
 
-resolved_url="$(curl -fsSI -L -o /dev/null -w '%{url_effective}' "$SOURCE_URL")"
-http_last_modified_raw="$(curl -fsSI -L "$SOURCE_URL" | tr -d '\r' | awk -F': ' 'tolower($1)=="last-modified"{value=$2} END{print value}')"
-http_last_modified="$(date -u -d "$http_last_modified_raw" +%Y-%m-%dT%H:%M:%SZ)"
+if resolved_url="$(curl -fsSI -L --max-time 30 -o /dev/null -w '%{url_effective}' "$SOURCE_URL")"; then
+    http_last_modified_raw="$(curl -fsSI -L --max-time 30 "$SOURCE_URL" | tr -d '\r' | awk -F': ' 'tolower($1)=="last-modified"{value=$2} END{print value}')"
+    http_last_modified="$(date -u -d "$http_last_modified_raw" +%Y-%m-%dT%H:%M:%SZ)"
+else
+    echo "Không gọi được HEAD $SOURCE_URL. Dùng mốc thời gian của file PBF trên đĩa." >&2
+    resolved_url="$SOURCE_URL"
+    http_last_modified="$(date -u -r "$RAW" +%Y-%m-%dT%H:%M:%SZ)"
+fi
 retrieved_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 osmium_version="$(osmium --version 2>&1 | awk 'NR==1 {print $3}')"
 osm2pgsql_version="$(osm2pgsql --version 2>&1 | sed -n 's/.*osm2pgsql version /osm2pgsql /p' | head -n 1)"
