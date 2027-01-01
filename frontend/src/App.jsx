@@ -14,6 +14,14 @@ import LineString from "ol/geom/LineString";
 import { fromLonLat, toLonLat } from "ol/proj";
 import { Circle, Fill, Stroke, Style } from "ol/style";
 import "ol/ol.css";
+import ExtraLayersPanel, {
+  formatHoverFeature,
+  gridStyle,
+  landPriceStyle,
+  metroStopStyle,
+  ptRouteStyle,
+  sytPharmacyStyle
+} from "./ExtraLayersPanel.jsx";
 
 const CATEGORIES = [
   ["cafe_drink", "Cà phê / đồ uống"],
@@ -97,26 +105,64 @@ export default function App() {
   const [reloadTick, setReloadTick] = useState(0);
   const [liveMode, setLiveMode] = useState(false);
   const [healthNote, setHealthNote] = useState("Đang kiểm tra Live.");
+  const [extraEnabled, setExtraEnabled] = useState({
+    grid_500m: false,
+    land_price: false,
+    pt_routes: false,
+    metro_stops: false,
+    syt_pharmacy_ref: false
+  });
+  const [gridMetric, setGridMetric] = useState("pop_density_km2");
+  const [ptFilter, setPtFilter] = useState("subway");
+  const [layerCounts, setLayerCounts] = useState({});
+  const [layerNote, setLayerNote] = useState("");
+  const [hoverText, setHoverText] = useState("");
   const sitesRef = useRef([]);
   const businessRef = useRef(business);
+  const gridMetricRef = useRef(gridMetric);
+  const extraLayersRef = useRef(null);
 
   useEffect(() => { sitesRef.current = sites; }, [sites]);
   useEffect(() => { businessRef.current = business; }, [business]);
+  useEffect(() => {
+    gridMetricRef.current = gridMetric;
+    extraLayersRef.current?.gridLayer.changed();
+  }, [gridMetric]);
 
   useEffect(() => {
     const siteSource = new VectorSource();
     const pointSource = new VectorSource();
     const heatSource = new VectorSource();
     const districtSource = new VectorSource();
-    sources.current = { siteSource, pointSource, heatSource, districtSource };
+    const gridSource = new VectorSource();
+    const landPriceSource = new VectorSource();
+    const ptRouteSource = new VectorSource();
+    const metroStopSource = new VectorSource();
+    const sytSource = new VectorSource();
+    sources.current = {
+      siteSource, pointSource, heatSource, districtSource,
+      gridSource, landPriceSource, ptRouteSource, metroStopSource, sytSource
+    };
+    const gridLayer = new VectorLayer({
+      source: gridSource,
+      style: feature => gridStyle(feature, gridMetricRef.current)
+    });
+    const landPriceLayer = new VectorLayer({ source: landPriceSource, style: landPriceStyle });
+    const ptRouteLayer = new VectorLayer({ source: ptRouteSource, style: ptRouteStyle });
+    const metroStopLayer = new VectorLayer({ source: metroStopSource, style: metroStopStyle });
+    const sytLayer = new VectorLayer({ source: sytSource, style: sytPharmacyStyle });
+    extraLayersRef.current = { gridLayer, landPriceLayer, ptRouteLayer, metroStopLayer, sytLayer };
     const map = new Map({
       target: mapElement.current,
       layers: [
         new TileLayer({ source: new OSM() }),
+        gridLayer,
         new VectorLayer({
           source: districtSource,
           style: new Style({ stroke: new Stroke({ color: "#1d4ed8", width: 2 }) })
         }),
+        ptRouteLayer,
+        landPriceLayer,
         new Heatmap({ source: heatSource, blur: 18, radius: 12, weight: feature => feature.get("weight") }),
         new VectorLayer({
           source: pointSource,
@@ -127,9 +173,21 @@ export default function App() {
             })
           })
         }),
+        sytLayer,
+        metroStopLayer,
         new VectorLayer({ source: siteSource })
       ],
       view: new View({ center: fromLonLat([105.80, 21.03]), zoom: 12 })
+    });
+    map.on("pointermove", event => {
+      if (event.dragging) return;
+      let text = "";
+      map.forEachFeatureAtPixel(event.pixel, feature => {
+        if (!text && feature.get("extra_layer")) {
+          text = formatHoverFeature(feature);
+        }
+      });
+      setHoverText(text);
     });
     map.on("click", event => {
       const current = sitesRef.current;
@@ -220,6 +278,80 @@ export default function App() {
     }).catch(error => { if (!cancelled) setCountText(error.message); });
     return () => { cancelled = true; };
   }, [business, reloadTick, liveMode]);
+
+  useEffect(() => {
+    const src = sources.current;
+    if (!src) return undefined;
+    const activeKeys = Object.entries(extraEnabled).filter(([, on]) => on).map(([key]) => key);
+    if (activeKeys.length === 0) {
+      src.gridSource.clear();
+      src.landPriceSource.clear();
+      src.ptRouteSource.clear();
+      src.metroStopSource.clear();
+      src.sytSource.clear();
+      setLayerNote("");
+      setHoverText("");
+      return undefined;
+    }
+    if (!liveMode) {
+      setLayerNote("Lớp bổ sung chờ health Live.");
+      return undefined;
+    }
+    let cancelled = false;
+    const format = new GeoJSON();
+    const view = mapRef.current?.getView();
+    const extent = view ? view.calculateExtent(mapRef.current.getSize()) : null;
+    const sw = extent ? toLonLat([extent[0], extent[1]]) : [105.70, 20.96];
+    const ne = extent ? toLonLat([extent[2], extent[3]]) : [105.87, 21.10];
+    const extraFrame = {
+      west: Math.max(105.70, sw[0]),
+      south: Math.max(20.96, sw[1]),
+      east: Math.min(105.87, ne[0]),
+      north: Math.min(21.10, ne[1])
+    };
+    if (!(extraFrame.west < extraFrame.east) || !(extraFrame.south < extraFrame.north)) {
+      extraFrame.west = 105.70;
+      extraFrame.south = 20.96;
+      extraFrame.east = 105.87;
+      extraFrame.north = 21.10;
+    }
+    const bbox = new URLSearchParams(extraFrame).toString();
+
+    const spec = [
+      ["grid_500m", src.gridSource, "/api/map/layers/grid_500m"],
+      ["land_price", src.landPriceSource, "/api/map/layers/land_price?" + bbox],
+      ["pt_routes", src.ptRouteSource, "/api/map/layers/pt_routes" + (ptFilter ? "?route=" + encodeURIComponent(ptFilter) : "")],
+      ["metro_stops", src.metroStopSource, "/api/map/layers/metro_stops"],
+      ["syt_pharmacy_ref", src.sytSource, "/api/map/layers/syt_pharmacy_ref?" + bbox]
+    ];
+
+    spec.forEach(([key, source, url]) => {
+      if (!extraEnabled[key]) {
+        source.clear();
+        return;
+      }
+      fetch(url).then(readJson).then(collection => {
+        if (cancelled) return;
+        source.clear();
+        const features = format.readFeatures(collection, {
+          dataProjection: "EPSG:4326",
+          featureProjection: "EPSG:3857"
+        });
+        features.forEach(feature => feature.set("extra_layer", key));
+        source.addFeatures(features);
+        setLayerCounts(prev => ({ ...prev, [key]: features.length }));
+        if (features.length === 0) {
+          setLayerNote("Lớp " + key + " trả 0 đối tượng (kiểm tra đã chạy etl/ingest_extra_layers.py chưa).");
+        } else {
+          setLayerNote("");
+        }
+      }).catch(error => {
+        if (!cancelled) setLayerNote("Không tải được " + key + ": " + error.message);
+      });
+    });
+
+    return () => { cancelled = true; };
+  }, [extraEnabled, ptFilter, reloadTick, liveMode]);
 
   useEffect(() => {
     const siteSource = sources.current?.siteSource;
@@ -417,6 +549,18 @@ export default function App() {
           </select>
           <button className="mr-2 mt-2 border border-stone-300 bg-white px-2 py-1" type="button" onClick={() => setReloadTick(value => value + 1)}>Tải lại điểm</button>
           <p className="mt-2 text-sm text-stone-600">{countText}</p>
+
+          <ExtraLayersPanel
+            enabled={extraEnabled}
+            onToggle={(key, value) => setExtraEnabled(prev => ({ ...prev, [key]: value }))}
+            gridMetric={gridMetric}
+            onGridMetricChange={setGridMetric}
+            ptFilter={ptFilter}
+            onPtFilterChange={setPtFilter}
+            layerCounts={layerCounts}
+            layerNote={layerNote}
+            hoverText={hoverText}
+          />
 
           <h2 className="mt-4 text-lg font-semibold">Giới hạn còn thiếu số thật</h2>
           <p className="text-sm text-stone-600">
