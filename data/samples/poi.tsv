@@ -7,8 +7,8 @@ Bắc Từ Liêm	clinic	attractor	W	699065687	Trạm Y tế Cổ Nhuế	amenity	
 Bắc Từ Liêm	clinic	attractor	W	699218354		amenity	clinic	21.073200	105.773930	f	f
 Bắc Từ Liêm	convenience	competitor	W	934948241	WinMart+	shop	convenience	21.083372	105.771870	f	f
 Bắc Từ Liêm	convenience	competitor	N	5114569957	WinMart+	shop	convenience	21.064217	105.801115	f	f
-Bắc Từ Liêm	education	attractor	R	21460819	Trường Liên cấp Newton cơ sở 2	amenity	school	21.041933	105.767892	f	f
 Bắc Từ Liêm	education	attractor	W	37770763	Học viện Kĩ thuật Quân sự	amenity	university	21.048379	105.785668	f	f
+Bắc Từ Liêm	education	attractor	W	116821940	Trường Trung học cơ sở Xuân Đỉnh	amenity	school	21.072043	105.795645	f	f
 Bắc Từ Liêm	hospital	attractor	W	570572630	Bệnh viện Đa khoa Phương Đông	amenity	hospital	21.069922	105.774942	f	f
 Bắc Từ Liêm	hospital	attractor	W	1231849617	Bệnh viện Lão khoa Hà Nội	amenity	hospital	21.064574	105.746943	f	f
 Bắc Từ Liêm	office	attractor	W	822143627	Cục Viễn thám Quốc gia	office	government	21.060479	105.750403	f	f
@@ -23,21 +23,21 @@ Cầu Giấy	apartments	attractor	R	16294565	Hanoi Signature	building	apartments
 Cầu Giấy	apartments	attractor	R	16306795	A	building	apartments	21.045706	105.802697	f	f
 Cầu Giấy	cafe_drink	competitor	N	423736651	Cà Phê Kafa	amenity	cafe	21.037861	105.801001	f	f
 Cầu Giấy	cafe_drink	competitor	N	733355066	Cà Phê AnAn	amenity	cafe	21.044636	105.802737	f	f
-Cầu Giấy	clinic	attractor	R	21798142	Phòng khám Đa khoa Yên Hoà	amenity	clinic	21.021993	105.786147	f	f
 Cầu Giấy	clinic	attractor	N	446031980	Trạm y tế Trung Hòa	amenity	clinic	21.008009	105.803530	f	f
+Cầu Giấy	clinic	attractor	W	906732056	Phòng khám Đa khoa Quốc tế Thu Cúc	amenity	clinic	21.008336	105.795742	f	f
 Cầu Giấy	convenience	competitor	N	5455945522	Tạp hóa Minh Châu	shop	convenience	21.030845	105.784175	f	f
 Cầu Giấy	convenience	competitor	N	5485635080	Circle K	shop	convenience	21.036774	105.779273	f	f
 Cầu Giấy	education	attractor	R	16862747	Trường Đại học Sân khấu - Điện ảnh Hà Nội	amenity	university	21.040201	105.774988	f	f
 Cầu Giấy	education	attractor	R	17161287	Trường Đại học Ngoại ngữ	amenity	university	21.040292	105.781970	f	f
 Cầu Giấy	hospital	attractor	R	16842443	Bệnh viện 19-8	amenity	hospital	21.033255	105.777800	f	f
-Cầu Giấy	hospital	attractor	R	21438420	Bệnh viện Đa khoa Y học cổ truyền Hà Nội	amenity	hospital	21.034603	105.779417	f	f
-Cầu Giấy	office	attractor	R	21430099	Nhà máy nước Mai Dịch	office	water_utility	21.031986	105.781004	f	f
-Cầu Giấy	office	attractor	R	21438419	Trung tâm Phát triển Quỹ đất quận Cầu Giấy	office	government	21.033926	105.779524	f	f
+Cầu Giấy	hospital	attractor	R	21653334	Viện Huyết học - Truyền máu Trung ương	amenity	hospital	21.024655	105.788376	f	f
+Cầu Giấy	office	attractor	W	162931806	Viện Hàn lâm Khoa học và Công nghệ Việt Nam	office	research	21.047787	105.800911	f	f
+Cầu Giấy	office	attractor	W	237330260	Cục Đổi mới sáng tạo	office	government	21.009593	105.799369	f	f
 Cầu Giấy	pharmacy	competitor	N	733355005		amenity	pharmacy	21.040335	105.802713	f	f
 Cầu Giấy	pharmacy	competitor	N	3471347685	Nhà thuốc Hương Sen	amenity	pharmacy	21.045308	105.799424	f	f
 Cầu Giấy	transit_station	attractor	N	11079400279	Chùa Hà	railway	station	21.034922	105.794372	f	f
 Cầu Giấy	transit_station	attractor	N	11079400280	Đại học Quốc gia	railway	station	21.036663	105.782693	f	f
-Cầu Giấy	transit_stop	attractor	R	21466980		public_transport	platform	21.034925	105.794631	f	f
+Cầu Giấy	transit_stop	attractor	R	21466980		public_transport	platform	21.034925	105.794653	f	f
 Cầu Giấy	transit_stop	attractor	N	738813535	Tòa nhà Indochina Tower - Đối diện ĐHQG Hà Nội	highway	bus_stop	21.036549	105.782044	f	f
 Thanh Xuân	apartments	attractor	W	136259403	N5D	building	apartments	21.006607	105.802780	f	f
 Thanh Xuân	apartments	attractor	W	136259404	17T9 Trung Hòa Nhân Chính	building	apartments	21.007447	105.803885	f	f

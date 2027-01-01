@@ -37,6 +37,7 @@ Chín hạng mục dưới đây bám bốn phân hệ của đề tài. Năm m�
 | 7 | Web GIS | Bản đồ OpenLayers: bán kính, phân loại đối thủ / khách tiềm năng, heatmap | `chờ duyệt` |
 | 8 | Web GIS | So sánh 2–3 mặt bằng (radar) và xuất PDF | `chờ duyệt` |
 | 9 | Kiểm chứng | Back-test 10–15 địa điểm thực tế tại Hà Nội | `chờ duyệt` |
+| 10 | Vận hành | Khôi phục Live API: PostGIS, Redis, Spring Boot, Vite, nạp OSM | `chờ duyệt` |
 
 ## Nhật ký
 
@@ -44,6 +45,8 @@ Ghi từ trên xuống dưới, mục mới nhất ở đầu. Tài liệu tổn
 
 | Thời điểm (UTC+7) | Hạng mục | Trạng thái | Cách kiểm tra |
 | --- | --- | --- | --- |
+| 2027-01-01 23:20 | Khôi phục Live API trên cổng riêng | `chờ duyệt` | Sửa nhận xét Graphify trên PR: tiêu đề chỉ nói điểm OSM đã nạp khi Live; health đọc mã HTTP trước JSON; `import_osm.sh` gọi HEAD một lần, chỉ ghi Last-Modified khi header có giá trị, và để trống mốc nguồn nếu HEAD thất bại. Kiểm tra lại: `GET http://127.0.0.1:8080/api/spatial/health` 200, 4 quận, GIST, Redis PONG; `http://127.0.0.1:5173/` hiện Live và 2863 điểm cà phê. Khi health 503, tiêu đề là `Chưa Live. Health 503` và không nói điểm đã nạp. |
+| 2027-01-01 23:13 | Khôi phục Live API trên cổng riêng | `chờ duyệt` | Postgres 5432, Redis 6379, API 8080, Vite 5173. `GET http://127.0.0.1:8080/api/spatial/health` trả 200 với `district_count` 4, `gist_ok` true, `redis` PONG, `poi_count` 3296. Mở `http://127.0.0.1:5173/`: tiêu đề chuyển **Live** khi health thành công; bản đồ hiện bốn quận và điểm OSM. Đổi ngành từ cà phê sang nhà thuốc thì số điểm đổi. OSM nạp bằng `etl/import_osm.sh`, không dùng file 9.045 POI của dataset. |
 | 2026-12-01 18:17 | Ghi các mục chưa duyệt và còn thiếu số thật | `chờ duyệt` | Đọc [CON-THIEU.md](CON-THIEU.md). Bốn mục 3, 7, 8 và 9 vẫn `chờ duyệt`. Mục 9 ghi mẫu 11 điểm có nguồn, An Khang không có điểm, và các chỗ chưa có phiếu chuyên gia, doanh thu, tầm nhìn, API đám mây hay đăng nhập bằng mật khẩu. |
 | 2026-11-27 12:05 | Tài khoản duyệt từng người và trang React | `chờ duyệt` | `GET /api/spatial/reviewers` trả tên, không trả mã. Hai cấu hình `BANDO_REVIEWER_NAME` và `BANDO_REVIEWERS` có hai mã khác nhau thì hai lần duyệt ghi hai tên khác nhau. Cùng một mã cho hai tên thì ứng dụng không khởi động. Mở `/`: trang là React, radar Chart.js, có mục “Giới hạn còn thiếu số thật”. Ma trận vẫn ghi là ma trận làm việc. Bấm So sánh vẫn ra radar ba cánh. Bấm “Chạy trên dữ liệu đã nạp” vẫn có bảng “Còn mặt bằng trên bản đồ”. Mục 9 vẫn chưa đủ 10–15 cửa đã đóng có tọa độ. `mvn -Dtest=ReviewerGateTest test` trong `backend`. |
 | 2026-11-25 21:22 | Chấm từng mặt bằng còn số nhà trên bản đồ bốn quận | `chờ duyệt` | Mở `/`, bấm “Chạy trên dữ liệu đã nạp”. Bảng “Còn mặt bằng trên bản đồ” có một dòng cho mỗi cơ sở đối thủ còn số nhà và tên đường. `GET /api/backtest`: `open_premises_count` bằng số phần tử `open_premises`. Mỗi dòng có `housenumber`, `street`, `spatial_score_without_self` và `osm_url`. `open_premises_by_type` có trung vị cà phê, nhà thuốc và tiện lợi. Circle K số 370 Nguyễn Trãi, node `6688293360`, có `circle_k_list` là `listed_both` và `still_on_brand_list` true. Cơ sở không phải Circle K có `still_on_brand_list` null. `sourced_panel_count` vẫn 11. Đây là mặt bằng còn được vẽ, không phải khảo sát cửa còn mở tại chỗ. |
