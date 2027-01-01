@@ -22,6 +22,7 @@ import ExtraLayersPanel, {
   ptRouteStyle,
   sytPharmacyStyle
 } from "./ExtraLayersPanel.jsx";
+import RentSuggestionBox from "./RentSuggestionBox.jsx";
 
 const CATEGORIES = [
   ["cafe_drink", "Cà phê / đồ uống"],
@@ -37,7 +38,7 @@ const CATEGORIES = [
 ];
 
 const BUSINESSES = CATEGORIES.slice(0, 3);
-const RENT = 25000000;
+const DEFAULT_RENT = 25000000;
 const LIST_LABEL = {
   listed_both: "còn ở cả 2024-08-05 và 2026-07-10",
   listed_2026_only: "còn ở bản 2026-07-10",
@@ -117,13 +118,19 @@ export default function App() {
   const [layerCounts, setLayerCounts] = useState({});
   const [layerNote, setLayerNote] = useState("");
   const [hoverText, setHoverText] = useState("");
+  const [rent, setRent] = useState(DEFAULT_RENT);
+  const [rentLoading, setRentLoading] = useState(false);
+  const [rentSuggestion, setRentSuggestion] = useState(null);
+  const [rentError, setRentError] = useState("");
   const sitesRef = useRef([]);
   const businessRef = useRef(business);
+  const rentRef = useRef(rent);
   const gridMetricRef = useRef(gridMetric);
   const extraLayersRef = useRef(null);
 
   useEffect(() => { sitesRef.current = sites; }, [sites]);
   useEffect(() => { businessRef.current = business; }, [business]);
+  useEffect(() => { rentRef.current = rent; }, [rent]);
   useEffect(() => {
     gridMetricRef.current = gridMetric;
     extraLayersRef.current?.gridLayer.changed();
@@ -367,9 +374,26 @@ export default function App() {
   function comparePayload() {
     return {
       business_type: businessRef.current,
-      rent_vnd_per_month: RENT,
+      rent_vnd_per_month: rentRef.current,
       sites: sitesRef.current
     };
+  }
+
+  async function suggestRent() {
+    const chosen = sitesRef.current.at(-1);
+    if (!chosen) return;
+    setRentLoading(true);
+    setRentError("");
+    try {
+      const q = new URLSearchParams({ lat: String(chosen.lat), lon: String(chosen.lon), radius_m: "500" });
+      const body = await readJson(await fetch("/api/rent/suggest?" + q));
+      setRentSuggestion(body);
+    } catch (error) {
+      setRentError(error.message || "Không tra cứu được giá thuê");
+      setRentSuggestion(null);
+    } finally {
+      setRentLoading(false);
+    }
   }
 
   async function compare() {
@@ -398,7 +422,7 @@ export default function App() {
         },
         options: { scales: { r: { min: 0, max: 100 } } }
       });
-      setCompareNote(body.radar_note + " Tiền thuê 25.000.000 đồng/tháng là mốc chung, không phải giá quan sát. Chưa có doanh thu nên đây không phải ROI.");
+      setCompareNote(body.radar_note + " Tiền thuê " + rentRef.current.toLocaleString("vi-VN") + " đồng/tháng là mốc chung cho lần so sánh này (chưa phải giá chốt hợp đồng). Chưa có doanh thu nên đây không phải ROI.");
     } catch (error) {
       setCompareNote(error.message || "Không so sánh được");
     }
@@ -572,6 +596,16 @@ export default function App() {
           <ol className="list-decimal pl-5">
             {sites.map(site => <li key={site.label}>{site.label} ({site.lat.toFixed(5)}, {site.lon.toFixed(5)})</li>)}
           </ol>
+          <RentSuggestionBox
+            rent={rent}
+            onRentChange={setRent}
+            hasSite={sites.length > 0}
+            loading={rentLoading}
+            suggestion={rentSuggestion}
+            error={rentError}
+            onFetch={suggestRent}
+            onApplyMedian={median => setRent(Math.round(median))}
+          />
           <button className="mr-2 mt-2 border border-stone-300 bg-white px-2 py-1" type="button" onClick={() => setSites([])}>Xóa điểm</button>
           <button className="mr-2 mt-2 border border-stone-300 bg-white px-2 py-1" type="button" onClick={compare}>So sánh</button>
           <button className="mr-2 mt-2 border border-stone-300 bg-white px-2 py-1" type="button" onClick={downloadPdf}>Tải PDF</button>
