@@ -38,6 +38,7 @@ Chín hạng mục dưới đây bám bốn phân hệ của đề tài. Năm m�
 | 8 | Web GIS | So sánh 2–3 mặt bằng (radar) và xuất PDF | `chờ duyệt` |
 | 9 | Kiểm chứng | Back-test 10–15 địa điểm thực tế tại Hà Nội | `chờ duyệt` |
 | 10 | Vận hành | Khôi phục Live API: PostGIS, Redis, Spring Boot, Vite, nạp OSM | `chờ duyệt` |
+| 11 | Spatial Engine | Nạp điểm Overture vào 10 hạng mục, lọc 30 m, mở counted_poi | `chờ duyệt` |
 
 ## Nhật ký
 
@@ -45,6 +46,7 @@ Ghi từ trên xuống dưới, mục mới nhất ở đầu. Tài liệu tổn
 
 | Thời điểm (UTC+7) | Hạng mục | Trạng thái | Cách kiểm tra |
 | --- | --- | --- | --- |
+| 2027-01-01 23:22 | Nạp điểm Overture vào counted_poi | `chờ duyệt` | `SELECT count(*) FROM poi` vẫn 3296. `SELECT origin, count(*) FROM counted_poi GROUP BY 1` có OSM 3296 và Overture 10240. `GET http://127.0.0.1:8080/api/spatial/health` vẫn `poi_count` 3296. `GET /api/spatial/buffers?lat=21.0378611&lon=105.8010007&business_type=cafe_drink`: vòng 500 m của Cà Phê Kafa có competitor_count 98, trước khi nạp là 12. Mở `http://127.0.0.1:5173/`: Live, khoảng 12038 điểm cà phê, dòng đếm ghi OSM và Overture, không cắt danh sách. Đổi sang nhà thuốc thì số điểm giảm. Phóng to thì bản đồ tải lại theo khung nhìn. A4, A7 và nhà thuốc SYT không vào counted_poi. |
 | 2027-01-01 23:20 | Khôi phục Live API trên cổng riêng | `chờ duyệt` | Sửa nhận xét Graphify trên PR: tiêu đề chỉ nói điểm OSM đã nạp khi Live; health đọc mã HTTP trước JSON; `import_osm.sh` gọi HEAD một lần, chỉ ghi Last-Modified khi header có giá trị, và để trống mốc nguồn nếu HEAD thất bại. Kiểm tra lại: `GET http://127.0.0.1:8080/api/spatial/health` 200, 4 quận, GIST, Redis PONG; `http://127.0.0.1:5173/` hiện Live và 2863 điểm cà phê. Khi health 503, tiêu đề là `Chưa Live. Health 503` và không nói điểm đã nạp. |
 | 2027-01-01 23:13 | Khôi phục Live API trên cổng riêng | `chờ duyệt` | Postgres 5432, Redis 6379, API 8080, Vite 5173. `GET http://127.0.0.1:8080/api/spatial/health` trả 200 với `district_count` 4, `gist_ok` true, `redis` PONG, `poi_count` 3296. Mở `http://127.0.0.1:5173/`: tiêu đề chuyển **Live** khi health thành công; bản đồ hiện bốn quận và điểm OSM. Đổi ngành từ cà phê sang nhà thuốc thì số điểm đổi. OSM nạp bằng `etl/import_osm.sh`, không dùng file 9.045 POI của dataset. |
 | 2026-12-01 18:17 | Ghi các mục chưa duyệt và còn thiếu số thật | `chờ duyệt` | Đọc [CON-THIEU.md](CON-THIEU.md). Bốn mục 3, 7, 8 và 9 vẫn `chờ duyệt`. Mục 9 ghi mẫu 11 điểm có nguồn, An Khang không có điểm, và các chỗ chưa có phiếu chuyên gia, doanh thu, tầm nhìn, API đám mây hay đăng nhập bằng mật khẩu. |

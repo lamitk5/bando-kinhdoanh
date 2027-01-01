@@ -14,7 +14,7 @@ import vn.bando.spatial.OsmRefs;
 @Service
 public class MapService {
 
-    static final int POINT_LIMIT = 4000;
+    static final int POINT_LIMIT = 20000;
     static final double MAX_SPAN = 0.25;
 
     private final MapRepository repository;
@@ -72,7 +72,12 @@ public class MapService {
             }
             feature.put("lat", point.lat());
             feature.put("lon", point.lon());
-            feature.put("osm_url", OsmRefs.url(point.osmType(), point.osmId()));
+            feature.put("origin", point.origin());
+            if (point.osmType() == null || point.osmId() == null) {
+                feature.putNull("osm_url");
+            } else {
+                feature.put("osm_url", OsmRefs.url(point.osmType(), point.osmId()));
+            }
         }
         return body;
     }
