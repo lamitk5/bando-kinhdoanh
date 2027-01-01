@@ -142,10 +142,10 @@ export default function App() {
     map.updateSize();
     mapRef.current = map;
     fetch("/api/spatial/health").then(async response => {
-      const body = await response.json();
       if (!response.ok) {
-        throw new Error(body.message || "Health " + response.status);
+        throw new Error("Health " + response.status);
       }
+      const body = await response.json();
       setLiveMode(true);
       setHealthNote("Live: " + body.district_count + " quận, GIST " + (body.gist_ok ? "đủ" : "thiếu") + ", Redis " + body.redis + ".");
     }).catch(error => {
@@ -384,7 +384,7 @@ export default function App() {
       <header className="border-b border-stone-200 px-4 py-3">
         <strong>Bốn quận nội thành</strong>
         <span className="ml-3 text-sm font-semibold">{liveMode ? "Live" : "Chưa Live"}</span>
-        <span className="ml-3 text-sm text-stone-600">{healthNote} Điểm hút khách và đối thủ lấy từ OpenStreetMap đã nạp. Vòng tròn là 200, 500 và 1000 m.</span>
+        <span className="ml-3 text-sm text-stone-600">{liveMode ? healthNote + " Điểm hút khách và đối thủ lấy từ OpenStreetMap đã nạp. Vòng tròn là 200, 500 và 1000 m." : healthNote}</span>
       </header>
       <main className="grid grid-cols-1 lg:h-[calc(100vh-58px)] lg:grid-cols-[1.4fr_0.8fr] lg:overflow-hidden">
         <div ref={mapElement} className="h-[420px] lg:h-full" />

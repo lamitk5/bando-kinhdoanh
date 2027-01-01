@@ -49,13 +49,21 @@ if [[ -z "$osm_header_timestamp" ]]; then
     exit 1
 fi
 
-if resolved_url="$(curl -fsSI -L --max-time 30 -o /dev/null -w '%{url_effective}' "$SOURCE_URL")"; then
-    http_last_modified_raw="$(curl -fsSI -L --max-time 30 "$SOURCE_URL" | tr -d '\r' | awk -F': ' 'tolower($1)=="last-modified"{value=$2} END{print value}')"
-    http_last_modified="$(date -u -d "$http_last_modified_raw" +%Y-%m-%dT%H:%M:%SZ)"
+SOURCE_HEADERS="$WORK/source.headers"
+SOURCE_RESOLVED="$WORK/source.resolved"
+if curl -fsSI -L --max-time 30 -D "$SOURCE_HEADERS" -o /dev/null -w '%{url_effective}\n' "$SOURCE_URL" > "$SOURCE_RESOLVED"; then
+    resolved_url="$(tr -d '\r' < "$SOURCE_RESOLVED" | tail -n 1)"
+    http_last_modified_raw="$(tr -d '\r' < "$SOURCE_HEADERS" | awk -F': ' 'tolower($1)=="last-modified"{value=$2} END{print value}')"
+    if [[ -n "$http_last_modified_raw" ]] && http_last_modified="$(date -u -d "$http_last_modified_raw" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null)"; then
+        :
+    else
+        echo "HEAD $SOURCE_URL không có Last-Modified hợp lệ. Để trống mốc nguồn." >&2
+        http_last_modified=""
+    fi
 else
-    echo "Không gọi được HEAD $SOURCE_URL. Dùng mốc thời gian của file PBF trên đĩa." >&2
+    echo "Không gọi được HEAD $SOURCE_URL. Để trống http_last_modified." >&2
     resolved_url="$SOURCE_URL"
-    http_last_modified="$(date -u -r "$RAW" +%Y-%m-%dT%H:%M:%SZ)"
+    http_last_modified=""
 fi
 retrieved_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 osmium_version="$(osmium --version 2>&1 | awk 'NR==1 {print $3}')"
